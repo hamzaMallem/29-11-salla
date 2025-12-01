@@ -88,7 +88,7 @@
         <nav class="breadcrumbs w-full py-5">
             <salla-breadcrumb></salla-breadcrumb>
         </nav>
-        <div class="flex flex-col items-start md:flex-row" id="product-{{ product.id }}">
+        <div class="flex flex-col items-start md:flex-row product-single-layout" id="product-{{ product.id }}">
             <div class="sidebar md:sticky top-24 w-full md:!w-2/4 rtl:ml-8 ltr:mr-8 pb-8 md:pb-16 overflow-hidden shrink-0">
                 {% set has_many_images = product.images|length > 1 %}
                 <salla-slider
@@ -98,7 +98,7 @@
                         loop="false"
                         auto-height
                         listen-to-thumbnails-option
-                        show-thumbs-controls="false">
+                        show-thumbs-controls="{{ has_many_images ? 'true' : 'false' }}">
                     {% if product.promotion_title %}
                         <div class="promotion-title">{{ product.promotion_title }}</div>
                     {% endif %}
@@ -156,9 +156,9 @@
                     </div>
 
                     {% if has_many_images %}
-                        <div slot="thumbs">
+                        <div slot="thumbs" class="flex gap-2 overflow-x-auto pb-2">
                             {% for image in product.images %}
-                                <div class="slide--one-fourth {{ image.video_url?'video-entry':'' }} {{ image.three_d_image_url?'model-entry':'' }}" data-caption="{{ image.alt }}">
+                                <div class="slide--one-fourth {{ image.video_url?'video-entry':'' }} {{ image.three_d_image_url?'model-entry':'' }} {{ loop.first ? 'thumb-active' : '' }}" data-caption="{{ image.alt }}">
                                     {% if loop.index < 5 %}
                                         <img src="{{ image.url }}"
                                              loading="eager"
@@ -419,10 +419,8 @@
         <salla-comments item-id="{{product.id}}" type="product"></salla-comments>
     {% endif %}
     
-    {# Similar Products Area #}
-    <div class="container">
-        <salla-products-slider source="related" source-value="{{product.id}}" block-title="{{trans('pages.products.similar_products')}}" display-all-url></salla-products-slider>
-    </div>
+    {# Enhanced Upsell Section #}
+    {% include 'components.product.upsell-slider' %}
 {% endblock %}
 
 {% block scripts %}

@@ -1,6 +1,7 @@
 import 'lite-youtube-embed';
 import BasePage from './base-page';
 import Fslightbox from 'fslightbox';
+import { ProductGallery } from './partials/product-gallery';
 window.fslightbox = Fslightbox;
 import { zoom } from './partials/image-zoom';
 
@@ -13,13 +14,76 @@ class Product extends BasePage {
             startingPriceTitle: '.starting-price-title',
         });
 
+        // Initialize enhanced product gallery
+        const productId = document.querySelector('[id^="product-"]')?.id?.replace('product-', '');
+        if (productId) {
+            this.productGallery = new ProductGallery(productId);
+        }
+
         this.initProductOptionValidations();
+        this.initVariantSelectors();
 
         if(imageZoom){
             // call the function when the page is ready
             this.initImagesZooming();
             // listen to screen resizing
             window.addEventListener('resize', () => this.initImagesZooming());
+        }
+
+        // Initialize upsell slider
+        this.initUpsellSlider();
+    }
+
+    /**
+     * Enhanced variant selector with active states
+     */
+    initVariantSelectors() {
+        // Color/Image variant options
+        document.querySelectorAll('.product-option-selector').forEach(selector => {
+            selector.addEventListener('click', (e) => {
+                const option = e.currentTarget;
+                const optionGroup = option.closest('.product-option-group');
+
+                // Remove active from siblings
+                optionGroup?.querySelectorAll('.product-option-selector').forEach(s => {
+                    s.classList.remove('option-active');
+                });
+
+                // Add active to clicked
+                option.classList.add('option-active');
+
+                // Trigger image change if has image data
+                const imageId = option.dataset.imageId;
+                if (imageId && this.productGallery) {
+                    this.productGallery.switchToImageById(imageId);
+                }
+            });
+        });
+
+        // Size/Text variant options
+        document.querySelectorAll('.s-product-options-option input').forEach(input => {
+            input.addEventListener('change', (e) => {
+                const label = e.target.closest('label') || e.target.nextElementSibling;
+                const parent = e.target.closest('.s-product-options-option');
+
+                // Update active states
+                parent?.querySelectorAll('label').forEach(l => l.classList.remove('option-active'));
+                label?.classList.add('option-active');
+            });
+        });
+    }
+
+    /**
+     * Initialize upsell products slider
+     */
+    initUpsellSlider() {
+        const upsellSlider = document.querySelector('.upsell-products-slider');
+        if (!upsellSlider) return;
+
+        // Lazy load product cards in upsell section
+        const lazyCards = upsellSlider.querySelectorAll('.lazy');
+        if (document.lazyLoadInstance) {
+            document.lazyLoadInstance.update(lazyCards);
         }
     }
 

@@ -1,0 +1,25 @@
+{#
+| Component: Product Upsell Slider
+| Description: Displays "You May Also Like" products
+| Usage: Include this in product single page
+#}
+
+<section class="product-upsell-section">
+    <div class="container">
+        <div class="upsell-header">
+            <h2>{{ trans('pages.products.similar_products') }}</h2>
+            <p>{{ trans('pages.products.you_may_like') }}</p>
+        </div>
+
+        <div class="upsell-products-slider">
+            <salla-products-slider
+                source="related"
+                source-value="{{ product.id }}"
+                block-title=""
+                display-all-url
+                products-per-page="8"
+                show-more="false">
+            </salla-products-slider>
+        </div>
+    </div>
+</section>
